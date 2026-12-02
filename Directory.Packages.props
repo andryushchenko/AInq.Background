@@ -18,10 +18,10 @@
     </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework)'=='net10.0'">
-        <PackageVersion Include="DotNext.Threading" Version="6.11.1" />
-        <PackageVersion Include="System.IO.Hashing" Version="10.0.14" />
-        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
-        <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.14" />
+        <PackageVersion Include="DotNext.Threading" Version="6.15.0" />
+        <PackageVersion Include="System.IO.Hashing" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
     </ItemGroup>
 
     <ItemGroup>
