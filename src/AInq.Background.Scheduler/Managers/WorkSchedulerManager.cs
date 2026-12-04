@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.Collections.Concurrent;
 using AInq.Background.Helpers;
 using AInq.Background.Services;
 using AInq.Background.Wrappers;
 using DotNext.Threading;
-using System.Collections.Concurrent;
 using static AInq.Background.Wrappers.CronWorkWrapperFactory;
 using static AInq.Background.Wrappers.RepeatedWorkWrapperFactory;
 using static AInq.Background.Wrappers.ScheduledWorkWrapperFactory;
@@ -29,12 +29,8 @@ public sealed class WorkSchedulerManager : IWorkScheduler, IWorkSchedulerManager
     private readonly AsyncAutoResetEvent _newWorkEvent = new(false);
     private ConcurrentBag<IScheduledTaskWrapper> _works = [];
 
-    Task IWorkSchedulerManager.WaitForNewTaskAsync(CancellationToken cancellation)
-#if NETSTANDARD
-        => _newWorkEvent.Wait(cancellation);
-#else
-        => _newWorkEvent.WaitAsync(cancellation).AsTask();
-#endif
+    ValueTask IWorkSchedulerManager.WaitForNewTaskAsync(CancellationToken cancellation)
+        => _newWorkEvent.WaitAsync(cancellation);
 
     DateTime? IWorkSchedulerManager.GetNextTaskTime()
     {
