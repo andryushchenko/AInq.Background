@@ -16,7 +16,7 @@ namespace AInq.Background.Helpers;
 
 internal sealed class Subject<T> : IObservable<T>
 {
-    private Subscriber[] _subscribers = [];
+    private Subscriber[]? _subscribers = [];
 
     IDisposable IObservable<T>.Subscribe(IObserver<T> observer)
     {
@@ -24,6 +24,7 @@ internal sealed class Subject<T> : IObservable<T>
         while (true)
         {
             var state = Volatile.Read(ref _subscribers);
+            if (state is null) throw new InvalidOperationException("Completed");
             var subscribers = new Subscriber[state.Length + 1];
             if (state.Length > 0)
                 Array.Copy(state, subscribers, state.Length);
@@ -38,8 +39,8 @@ internal sealed class Subject<T> : IObservable<T>
         while (true)
         {
             var state = Volatile.Read(ref _subscribers);
-            if (state.Length == 0) return;
-            if (Interlocked.CompareExchange(ref _subscribers, [], state) != state)
+            if (state is null) throw new InvalidOperationException("Completed");
+            if (Interlocked.CompareExchange(ref _subscribers, null, state) != state)
                 continue;
             foreach (var subscriber in state)
                 subscriber.OnCompleted();
@@ -49,7 +50,9 @@ internal sealed class Subject<T> : IObservable<T>
 
     public void OnNext(T value)
     {
-        foreach (var subscriber in Volatile.Read(ref _subscribers))
+        var state = Volatile.Read(ref _subscribers);
+        if (state is null) throw new InvalidOperationException("Completed");
+        foreach (var subscriber in state)
             subscriber.OnNext(value);
     }
 
@@ -58,7 +61,7 @@ internal sealed class Subject<T> : IObservable<T>
         while (true)
         {
             var state = Volatile.Read(ref _subscribers);
-            if (state.Length == 0) return;
+            if (state is null || state.Length == 0) return;
             var index = Array.IndexOf(state, subscriber);
             if (index < 0) return;
             Subscriber[] subscribers;
