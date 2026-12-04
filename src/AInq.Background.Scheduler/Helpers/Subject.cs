@@ -16,23 +16,19 @@ namespace AInq.Background.Helpers;
 
 internal sealed class Subject<T> : IObservable<T>
 {
-    private Maybe<Subscriber[]> _state = Maybe.None<Subscriber[]>();
+    private Subscriber[] _subscribers = [];
 
     IDisposable IObservable<T>.Subscribe(IObserver<T> observer)
     {
         var subscriber = new Subscriber(observer ?? throw new ArgumentNullException(nameof(observer)), this);
         while (true)
         {
-            var state = Volatile.Read(ref _state);
-            if (!state.HasValue)
-            {
-                observer.OnCompleted();
-                return new Subscriber(observer, null);
-            }
-            var subscribers = new Subscriber[state.Value.Length + 1];
-            Array.Copy(state.Value, subscribers, state.Value.Length);
-            subscribers[state.Value.Length] = subscriber;
-            if (Interlocked.CompareExchange(ref _state, Maybe.Value(subscribers), state) == state)
+            var state = Volatile.Read(ref _subscribers);
+            var subscribers = new Subscriber[state.Length + 1];
+            if (state.Length > 0)
+                Array.Copy(state, subscribers, state.Length);
+            subscribers[state.Length] = subscriber;
+            if (Interlocked.CompareExchange(ref _subscribers, subscribers, state) == state)
                 return subscriber;
         }
     }
@@ -41,45 +37,42 @@ internal sealed class Subject<T> : IObservable<T>
     {
         while (true)
         {
-            var state = Volatile.Read(ref _state);
-            if (!state.HasValue) return;
-            if (Interlocked.CompareExchange(ref _state, Maybe.None<Subscriber[]>(), state) != state)
+            var state = Volatile.Read(ref _subscribers);
+            if (state.Length == 0) return;
+            if (Interlocked.CompareExchange(ref _subscribers, [], state) != state)
                 continue;
-            foreach (var subscriber in state.Value)
+            foreach (var subscriber in state)
                 subscriber.OnCompleted();
             return;
         }
     }
 
     public void OnNext(T value)
-        => Volatile.Read(ref _state)
-                   .Do((subscribers, argument) =>
-                       {
-                           foreach (var subscriber in subscribers)
-                               subscriber.OnNext(argument);
-                       },
-                       value);
+    {
+        foreach (var subscriber in Volatile.Read(ref _subscribers))
+            subscriber.OnNext(value);
+    }
 
     private void Unsubscribe(Subscriber subscriber)
     {
         while (true)
         {
-            var state = Volatile.Read(ref _state);
-            if (state.SelectOrDefault(subscribers => subscribers.Length == 0, true)) return;
-            var index = Array.IndexOf(state.Value, subscriber);
+            var state = Volatile.Read(ref _subscribers);
+            if (state.Length == 0) return;
+            var index = Array.IndexOf(state, subscriber);
             if (index < 0) return;
             Subscriber[] subscribers;
-            if (state.Value.Length == 1)
+            if (state.Length == 1)
             {
                 subscribers = [];
             }
             else
             {
-                subscribers = new Subscriber[state.Value.Length - 1];
-                Array.Copy(state.Value, subscribers, index);
-                Array.Copy(state.Value, index + 1, subscribers, index, state.Value.Length - index - 1);
+                subscribers = new Subscriber[state.Length - 1];
+                Array.Copy(state, subscribers, index);
+                Array.Copy(state, index + 1, subscribers, index, state.Length - index - 1);
             }
-            if (Interlocked.CompareExchange(ref _state, Maybe.Value(subscribers), state) == state) return;
+            if (Interlocked.CompareExchange(ref _subscribers, subscribers, state) == state) return;
         }
     }
 
