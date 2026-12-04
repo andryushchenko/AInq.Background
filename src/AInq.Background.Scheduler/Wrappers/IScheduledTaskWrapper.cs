@@ -21,7 +21,7 @@ public interface IScheduledTaskWrapper
     [PublicAPI]
     DateTime? NextScheduledTime { get; }
 
-    /// <summary> Check if task is cancelled </summary>
+    /// <summary> Check if task is canceled </summary>
     [PublicAPI]
     bool IsCanceled { get; }
 

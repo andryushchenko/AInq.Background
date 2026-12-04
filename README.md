@@ -14,6 +14,10 @@ Background work utilities for .NET Core apps based on Hosted services. Originall
 - **Work scheduler** with Cron support
 - **Startup work** utility
 
+## New in 6.0
+
+- **BREAKING CHANGE** Remove netstandard2.0 support
+
 ## New in 4.1
 
 - **BREAKING CHANGES**
