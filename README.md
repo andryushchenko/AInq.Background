@@ -17,6 +17,7 @@ Background work utilities for .NET Core apps based on Hosted services. Originall
 ## New in 6.0
 
 - **BREAKING CHANGE** Remove netstandard2.0 support
+- net11.0 build with Runtime Async
 
 ## New in 4.1
 

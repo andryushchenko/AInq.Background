@@ -5,7 +5,7 @@
         <Description>Background work utilities for .NET Core apps based on Hosted services. Host startup work service.</Description>
     </PropertyGroup>
 
-    <ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)'!='net11.0'">
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     </ItemGroup>
 

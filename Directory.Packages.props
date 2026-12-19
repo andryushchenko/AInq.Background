@@ -8,7 +8,7 @@
 
     <ItemGroup>
         <PackageVersion Include="Cronos" Version="0.13.0" />
-        <PackageVersion Include="AInq.Optional" Version="5.0.0-rc.1" />
+        <PackageVersion Include="AInq.Optional" Version="5.0.0" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework)'=='net8.0'">
@@ -27,7 +27,6 @@
         <PackageVersion Include="DotNext.Threading" Version="6.18.0" />
         <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.1" />
     </ItemGroup>
 
     <ItemGroup>
